@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2BB5B0">
+<title>FERMAR — Estudio Gráfico | Personalización visual en vivo</title>
+<meta name="description" content="Fermar Estudio Gráfico Paraguay. Sublimación, grabado láser y personalización de +100 productos. Diseñá y visualizá tu merch antes de pedirlo.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Caveat:wght@600;700&family=Bebas+Neue&family=Pacifico&family=Montserrat:wght@400;600;700;900&family=Lobster&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#" class="logo" aria-label="Fermar - Inicio">
+      <svg class="logo-mark" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+        <ellipse cx="30" cy="30" rx="26" ry="20" stroke="#2BB5B0" stroke-width="3.5"/>
+        <ellipse cx="30" cy="30" rx="14" ry="10" stroke="#2BB5B0" stroke-width="3.5"/>
+        <circle cx="30" cy="30" r="4" fill="#2BB5B0"/>
+      </svg>
+      <div>
+        <div class="logo-text">fermar</div>
+        <div class="logo-sub">estudio gráfico</div>
+      </div>
+    </a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="#personalizador" class="highlight">Personalizar</a>
+      <a href="productos.html">Productos</a>
+      <a href="#proceso">Cómo funciona</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="nav-cart" data-action="open-cart" aria-label="Ver mi pedido">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span>Mi pedido</span>
+        <span class="nav-cart-count" id="navCartCount" data-count="0">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="blob blob-hero-1" aria-hidden="true"><svg viewBox="0 0 200 200"><path fill="#A8DDDB" d="M40.5,-66.6C53.7,-58.4,66.5,-49.2,72.4,-36.8C78.3,-24.5,77.3,-9.1,75.2,5.6C73.1,20.3,70,34.4,62.2,45.3C54.5,56.3,42.1,64.2,28.5,69.5C14.8,74.8,-0.1,77.5,-15.1,75.7C-30.1,73.9,-45.2,67.6,-55.8,57.1C-66.5,46.6,-72.7,31.9,-75.5,16.5C-78.2,1.1,-77.5,-15,-71.4,-28.6C-65.3,-42.2,-53.7,-53.3,-40.6,-61.7C-27.5,-70.1,-13.7,-75.8,0.4,-76.4C14.5,-77,29.1,-72.5,40.5,-66.6Z" transform="translate(100 100)"/></svg></div>
+  <div class="blob blob-hero-2" aria-hidden="true"><svg viewBox="0 0 200 200"><path fill="#E8F6F5" d="M44.7,-77.6C58.8,-69.3,71.5,-58.3,79.6,-44.4C87.7,-30.5,91.1,-13.7,89.1,2.1C87.1,17.9,79.7,32.7,69.5,44.7C59.2,56.7,46.1,65.9,31.6,72.7C17.1,79.5,1.3,83.8,-14.9,82.7C-31.1,81.6,-47.7,75.1,-60.8,64.4C-73.9,53.7,-83.6,38.7,-87.4,22.3C-91.2,5.9,-89.1,-11.8,-83.4,-28.2C-77.7,-44.6,-68.4,-59.6,-55.3,-68.9C-42.2,-78.2,-25.4,-81.8,-9.1,-79.2C7.2,-76.6,30.6,-85.9,44.7,-77.6Z" transform="translate(100 100)"/></svg></div>
+
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow eyebrow-dot">Diseño en vivo · Estudio Fermar</span>
+      <h1>Diseñá tu merch<br>y mirá cómo queda <span class="script">antes</span><br>de pedirlo.</h1>
+      <p class="hero-desc">Subí tu imagen, agregá texto, movelo sobre el producto y visualizá el resultado al instante. Después nos lo enviás por WhatsApp y lo producimos.</p>
+      <div class="hero-cta">
+        <a href="#personalizador" class="btn btn-primary btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Empezar a diseñar
+        </a>
+        <a href="#productos" class="btn btn-ghost btn-lg">Ver catálogo</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">100+</span><span class="stat-label">Productos personalizables</span></div>
+        <div class="stat"><span class="stat-num">En vivo</span><span class="stat-label">Vista previa del diseño</span></div>
+        <div class="stat"><span class="stat-num">1</span><span class="stat-label">Unidad mínima</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="v-card v-card-1"><img src="img/img-001.jpg" alt=""></div>
+      <div class="v-card v-card-2"><img src="img/img-008.jpg" alt=""></div>
+      <div class="v-card v-card-3"><img src="img/img-015.jpg" alt=""></div>
+      <div class="v-card v-card-4"><img src="img/img-000.jpg" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CUSTOMIZER SECTION ============ -->
+<section class="section customizer-section" id="personalizador">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow eyebrow-dot">Personalizador visual</span>
+      <h2 class="section-title">Diseñá tu producto <span class="script">a tu manera</span></h2>
+      <p class="section-sub">3 pasos simples: elegí el producto, cargá tu diseño y confirmá.</p>
+    </div>
+
+    <!-- Wizard steps -->
+    <div class="wizard-steps" id="wizardSteps" aria-label="Progreso del pedido"></div>
+
+    <!-- Mobile tabs (hidden on desktop via CSS) -->
+    <div class="cz-tabs" id="czTabs" role="tablist" aria-label="Vistas del personalizador">
+      <button class="cz-tab active" data-tab="picker" role="tab">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg>
+        Producto
+      </button>
+      <button class="cz-tab" data-tab="stage" role="tab">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Vista
+      </button>
+      <button class="cz-tab" data-tab="controls" role="tab">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        Diseño
+      </button>
+    </div>
+
+    <!-- Main layout -->
+    <div class="cz-layout">
+
+      <!-- LEFT: Product picker -->
+      <aside class="panel cz-panel-picker" id="czPanelPicker" aria-label="Elegí un producto">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Elegí el producto
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="cz-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="czSearch" placeholder="Buscar producto o código..." aria-label="Buscar producto">
+          </div>
+          <div class="cz-cat-chips" id="czCatChips"></div>
+          <div class="cz-product-list" id="czProductList"></div>
+        </div>
+      </aside>
+
+      <!-- CENTER: Stage -->
+      <div class="cz-stage-wrap">
+        <div class="panel">
+          <div class="panel-body">
+            <div class="cz-stage-head">
+              <div class="cz-stage-info">
+                <div class="cz-stage-title" id="czStageTitle">Elegí un producto</div>
+                <div class="cz-stage-meta" id="czStageMeta"></div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="btn-icon cz-tool" id="czUndoBtn" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-15-6.7L3 13"/></svg>
+                </button>
+                <button class="btn-icon cz-tool" id="czRedoBtn" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0115-6.7L21 13"/></svg>
+                </button>
+                <span class="cz-stage-code hidden" id="czStageCode"></span>
+              </div>
+            </div>
+
+            <div class="cz-stage" id="czStage">
+              <img class="cz-product-bg" id="czProductBg" src="" alt="" style="display:none">
+              <div class="cz-print-zone" id="czPrintZone" style="display:none">
+                <span class="cz-print-zone-label">Zona de impresión</span>
+              </div>
+              <div class="cz-design-layer" id="czDesignLayer"></div>
+              <div class="cz-empty-stage" id="czEmptyStage">
+                <div class="cz-empty-stage-icon">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </div>
+                <strong>Elegí un producto para empezar</strong>
+                <span>Buscá en la lista de la izquierda</span>
+              </div>
+            </div>
+
+            <div class="cz-hint hidden" id="czStageHint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              Arrastrá para mover · esquinas para escalar · círculo naranja para rotar
+            </div>
+
+            <div class="cz-stage-toolbar hidden" id="czStageToolbar">
+              <button class="cz-tool" data-tool="zone" aria-pressed="true" title="Mostrar u ocultar zona de impresión">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/></svg>
+                Zona
+              </button>
+              <button class="cz-tool danger" data-tool="clear" title="Limpiar todo el diseño">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6"/></svg>
+                Limpiar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Controls -->
+      <div class="cz-controls" id="czControls">
+
+        <!-- Quick templates -->
+        <div class="panel">
+          <div class="panel-body">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              Empezar rápido
+            </div>
+            <div class="cz-templates">
+              <button class="cz-template" data-template="text-only">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                Solo texto
+              </button>
+              <button class="cz-template" data-template="image-only">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                Subir logo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add image -->
+        <div class="panel">
+          <div class="panel-body">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Imagen
+            </div>
+            <label class="cz-upload">
+              <input type="file" id="czImageInput" accept="image/*">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Subir imagen
+              <small>PNG, JPG · ideal fondo transparente</small>
+            </label>
+          </div>
+        </div>
+
+        <!-- Add text -->
+        <div class="panel">
+          <div class="panel-body">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              Texto
+            </div>
+            <div class="field">
+              <input type="text" class="input" id="czTextInput" placeholder="Escribí tu texto..." maxlength="40" aria-label="Texto a agregar">
+            </div>
+            <div class="field-row">
+              <select class="select" id="czFontSelect" aria-label="Tipografía"></select>
+              <input type="color" class="color-input" id="czTextColor" value="#2C3E50" aria-label="Color del texto">
+            </div>
+            <button class="btn btn-primary btn-block btn-sm" id="czAddTextBtn" style="margin-top:12px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Agregar texto
+            </button>
+          </div>
+        </div>
+
+        <!-- Transform (only when selected) -->
+        <div class="panel hidden" id="czTransformPanel">
+          <div class="panel-body">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+              Ajustar elemento
+            </div>
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="czScaleSlider">Tamaño</label>
+                <span class="val" id="czScaleVal">100%</span>
+              </div>
+              <input type="range" class="slider" id="czScaleSlider" min="20" max="300" value="100">
+              <div class="size-presets" id="czSizePresets"></div>
+            </div>
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="czRotSlider">Rotación</label>
+                <span class="val" id="czRotVal">0°</span>
+              </div>
+              <input type="range" class="slider" id="czRotSlider" min="-180" max="180" value="0">
+            </div>
+            <div class="el-actions hidden" id="czElActions">
+              <button class="el-action" data-el-action="center-h" title="Centrar horizontalmente">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><polygon points="8 8 16 8 12 4"/><polygon points="8 16 16 16 12 20"/></svg>
+                Centrar
+              </button>
+              <button class="el-action" data-el-action="duplicate" title="Duplicar">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                Duplicar
+              </button>
+              <button class="el-action" data-el-action="front" title="Traer al frente">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/></svg>
+                Frente
+              </button>
+              <button class="el-action" data-el-action="back" title="Enviar atrás">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                Atrás
+              </button>
+              <button class="el-action danger" data-el-action="delete" title="Eliminar">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6"/></svg>
+                Borrar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layers -->
+        <div class="panel">
+          <div class="panel-body">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              Elementos
+            </div>
+            <div class="layers-list" id="czLayers"></div>
+          </div>
+        </div>
+
+        <!-- CTA panel -->
+        <div class="cz-cta">
+          <div class="cz-qty-row">
+            <span class="cz-qty-label">Cantidad</span>
+            <div class="qty-control">
+              <button class="qty-btn" id="czQtyMinus" aria-label="Menos">−</button>
+              <span class="qty-val" id="czQty">1</span>
+              <button class="qty-btn" id="czQtyPlus" aria-label="Más">+</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="czAddToCartBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            Agregar al pedido
+          </button>
+          <button class="btn btn-whatsapp btn-block" id="czSendWaBtn" style="margin-top:10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4l-2-1c-.3-.2-.6-.1-.8.1l-.9 1.1c-1.6-.8-2.9-2.1-3.7-3.7l1.1-.9c.2-.2.3-.5.1-.8l-1-2c-.2-.3-.5-.5-.9-.4-1.8.4-3 2-3 3.8 0 4.9 4 8.9 8.9 8.9 1.8 0 3.4-1.2 3.8-3 .1-.4-.1-.7-.4-.9z"/></svg>
+            Enviar por WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CATALOG ============ -->
+<section class="section catalog-section" id="productos">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Catálogo completo</span>
+      <h2 class="section-title">Explorá todo lo que <span class="script">podemos hacer</span></h2>
+      <p class="section-sub">Más de 100 productos para sublimar, grabar o estampar. Filtrá, buscá, personalizá.</p>
+    </div>
+
+    <div class="catalog-toolbar">
+      <div class="catalog-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="catalogSearch" placeholder="Buscar por nombre o código..." aria-label="Buscar en el catálogo">
+      </div>
+    </div>
+
+    <div class="cat-scroll" id="catScroll" role="tablist" aria-label="Categorías"></div>
+    <div class="prod-grid" id="prodGrid"></div>
+
+    <div style="text-align:center; margin-top:var(--s-8);">
+      <a href="productos.html" class="btn btn-primary btn-lg">
+        Ver catálogo completo
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="section process-section" id="proceso">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Cómo funciona</span>
+      <h2 class="section-title">Tu merch en <span class="script">4 pasos</span></h2>
+      <p class="section-sub">Un proceso claro y rápido, sin sorpresas.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">1</div><h3 class="step-title">Elegí y personalizá</h3><p class="step-desc">Usá el personalizador para subir tu diseño y ver cómo queda sobre el producto.</p></div>
+      <div class="step-card"><div class="step-num">2</div><h3 class="step-title">Agregá al pedido</h3><p class="step-desc">Sumá todos los productos que quieras con sus diseños y cantidades.</p></div>
+      <div class="step-card"><div class="step-num">3</div><h3 class="step-title">Confirmá por WhatsApp</h3><p class="step-desc">Te enviamos el detalle y coordinamos diseño final, talles, colores y pago.</p></div>
+      <div class="step-card"><div class="step-num">4</div><h3 class="step-title">Recibí tu pedido</h3><p class="step-desc">Producimos con calidad profesional y entregamos en Asunción o al interior.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer" id="contacto">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">
+          <svg width="36" height="36" viewBox="0 0 60 60" fill="none"><ellipse cx="30" cy="30" rx="26" ry="20" stroke="#4CBCB8" stroke-width="3.5"/><ellipse cx="30" cy="30" rx="14" ry="10" stroke="#4CBCB8" stroke-width="3.5"/><circle cx="30" cy="30" r="4" fill="#4CBCB8"/></svg>
+          fermar
+        </div>
+        <p class="footer-desc">Estudio gráfico paraguayo especializado en sublimación, grabado láser y personalización. Convertimos tus ideas en merch real.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <a href="https://wa.me/595981561073" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4l-2-1c-.3-.2-.6-.1-.8.1l-.9 1.1c-1.6-.8-2.9-2.1-3.7-3.7l1.1-.9c.2-.2.3-.5.1-.8l-1-2c-.2-.3-.5-.5-.9-.4-1.8.4-3 2-3 3.8 0 4.9 4 8.9 8.9 8.9 1.8 0 3.4-1.2 3.8-3 .1-.4-.1-.7-.4-.9z"/></svg>0981 561 073</a>
+        <a href="mailto:fermar.sublimaciones@gmail.com"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>fermar.sublimaciones@gmail.com</a>
+        <a href="https://www.instagram.com/fermar.py/" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>@fermar.py</a>
+      </div>
+      <div class="footer-col">
+        <h4>Servicios</h4>
+        <a href="#personalizador">Personalizador</a>
+        <a href="#productos">Sublimación</a>
+        <a href="#productos">Grabado láser</a>
+        <a href="#productos">Uniformes</a>
+      </div>
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <a href="#personalizador">Personalizar</a>
+        <a href="#productos">Catálogo</a>
+        <a href="#proceso">Cómo funciona</a>
+        <a href="#" data-action="open-cart">Mi pedido</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Fermar Estudio Gráfico — Asunción, Paraguay · <a href="admin-login.html" style="color:rgba(255,255,255,0.4); text-decoration:none;">Admin</a></span>
+      <div class="footer-socials">
+        <a href="https://www.instagram.com/fermar.py/" target="_blank" rel="noopener" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+        <a href="https://wa.me/595981561073" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4l-2-1c-.3-.2-.6-.1-.8.1l-.9 1.1c-1.6-.8-2.9-2.1-3.7-3.7l1.1-.9c.2-.2.3-.5.1-.8l-1-2c-.2-.3-.5-.5-.9-.4-1.8.4-3 2-3 3.8 0 4.9 4 8.9 8.9 8.9 1.8 0 3.4-1.2 3.8-3 .1-.4-.1-.7-.4-.9z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a href="https://wa.me/595981561073?text=Hola%20Fermar!" target="_blank" rel="noopener" class="wa-fab" aria-label="Contactar por WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4l-2-1c-.3-.2-.6-.1-.8.1l-.9 1.1c-1.6-.8-2.9-2.1-3.7-3.7l1.1-.9c.2-.2.3-.5.1-.8l-1-2c-.2-.3-.5-.5-.9-.4-1.8.4-3 2-3 3.8 0 4.9 4 8.9 8.9 8.9 1.8 0 3.4-1.2 3.8-3 .1-.4-.1-.7-.4-.9z"/></svg>
+</a>
+
+<!-- Cart drawer -->
+<div class="overlay" id="cartOverlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Tu pedido">
+  <div class="drawer-head">
+    <h3>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Tu pedido
+    </h3>
+    <button class="drawer-close" data-action="close-cart" aria-label="Cerrar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot">
+    <div class="total-row">
+      <span class="total-label">Total del pedido</span>
+      <span class="total-val" id="cartTotal">0 uni.</span>
+    </div>
+    <button class="btn btn-whatsapp btn-block" id="checkoutBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4l-2-1c-.3-.2-.6-.1-.8.1l-.9 1.1c-1.6-.8-2.9-2.1-3.7-3.7l1.1-.9c.2-.2.3-.5.1-.8l-1-2c-.2-.3-.5-.5-.9-.4-1.8.4-3 2-3 3.8 0 4.9 4 8.9 8.9 8.9 1.8 0 3.4-1.2 3.8-3 .1-.4-.1-.7-.4-.9z"/></svg>
+      Enviar pedido por WhatsApp
+    </button>
+    <div class="checkout-note">Te contactaremos para confirmar diseños, talles, colores y presupuesto final.</div>
+  </div>
+</aside>
+
+<!-- Hidden button referenced in cart.js for empty state -->
+<button id="goCustomizerBtn" class="sr-only" aria-hidden="true"></button>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

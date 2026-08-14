@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2BB5B0">
+<title>Productos — Fermar Estudio Gráfico</title>
+<meta name="description" content="Catálogo completo de productos personalizables Fermar: sublimación, grabado láser, uniformes, tazas, termos y más.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  /* Products page specific */
+  .products-hero {
+    background: linear-gradient(180deg, var(--teal-50) 0%, var(--paper) 100%);
+    padding: var(--s-16) 0 var(--s-8);
+  }
+  .products-hero h1 {
+    font-size: clamp(30px, 4vw, 44px);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: var(--s-3);
+  }
+  .products-hero .lead { font-size: 16px; color: var(--ink-600); max-width: 620px; }
+
+  .products-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: var(--s-8);
+    padding: var(--s-8) 0 var(--s-16);
+  }
+  .filter-sidebar {
+    position: sticky; top: calc(var(--nav-h) + var(--s-4));
+    align-self: start;
+    background: white; border: 1px solid var(--line);
+    border-radius: var(--r-xl); padding: var(--s-5);
+    display: flex; flex-direction: column; gap: var(--s-5);
+    max-height: calc(100vh - var(--nav-h) - var(--s-8));
+    overflow-y: auto;
+  }
+  .filter-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-800);
+    margin-bottom: var(--s-3);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .filter-cats { display: flex; flex-direction: column; gap: 2px; }
+  .filter-cat {
+    padding: 8px 12px; border-radius: var(--r-md);
+    background: transparent; color: var(--ink-800);
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all var(--dur-fast);
+    text-align: left; width: 100%;
+  }
+  .filter-cat:hover { background: var(--teal-50); }
+  .filter-cat.active { background: var(--teal-500); color: white; }
+  .filter-cat-count {
+    background: var(--line); color: var(--ink-600);
+    padding: 2px 8px; border-radius: var(--r-full);
+    font-size: 11px; font-weight: 700;
+  }
+  .filter-cat.active .filter-cat-count { background: rgba(255,255,255,0.25); color: white; }
+  .filter-toggle {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--ink-800);
+    cursor: pointer; user-select: none;
+  }
+  .filter-toggle input { accent-color: var(--teal-500); width: 16px; height: 16px; }
+
+  .products-main .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: var(--s-3); margin-bottom: var(--s-4);
+    flex-wrap: wrap;
+  }
+  .products-main .result-count {
+    font-size: 13px; color: var(--ink-600); font-weight: 500;
+  }
+  .products-main .result-count strong { color: var(--ink-800); font-weight: 700; }
+  .sort-select {
+    padding: 8px 14px; border: 1.5px solid var(--line);
+    border-radius: var(--r-md); background: white;
+    font-size: 13px; font-weight: 600; color: var(--ink-800);
+  }
+  .products-search {
+    max-width: none;
+  }
+
+  .prod-card a { text-decoration: none; color: inherit; display: contents; }
+  .prod-name-link { transition: color var(--dur-fast); }
+  .prod-card:hover .prod-name-link { color: var(--teal-600); }
+
+  @media (max-width: 900px) {
+    .products-layout { grid-template-columns: 1fr; gap: var(--s-4); padding-top: var(--s-4); }
+    .filter-sidebar {
+      position: static; max-height: none;
+      display: none;
+    }
+    .filter-sidebar.mobile-open { display: flex; }
+    .filter-mobile-toggle { display: inline-flex !important; }
+  }
+  .filter-mobile-toggle { display: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <svg class="logo-mark" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+        <ellipse cx="30" cy="30" rx="26" ry="20" stroke="#2BB5B0" stroke-width="3.5"/>
+        <ellipse cx="30" cy="30" rx="14" ry="10" stroke="#2BB5B0" stroke-width="3.5"/>
+        <circle cx="30" cy="30" r="4" fill="#2BB5B0"/>
+      </svg>
+      <div>
+        <div class="logo-text">fermar</div>
+        <div class="logo-sub">estudio gráfico</div>
+      </div>
+    </a>
+    <nav class="nav-links" aria-label="Navegación">
+      <a href="index.html#personalizador">Personalizar</a>
+      <a href="productos.html" class="highlight" style="color:var(--teal-500); font-weight:700;">Productos</a>
+      <a href="index.html#proceso">Cómo funciona</a>
+      <a href="index.html#contacto">Contacto</a>
+    </nav>
+    <button class="nav-cart" data-action="open-cart" aria-label="Ver mi pedido">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span>Mi pedido</span>
+      <span class="nav-cart-count" id="navCartCount" data-count="0">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="products-hero">
+  <div class="container">
+    <span class="eyebrow">Catálogo completo</span>
+    <h1>Explorá <span class="text-teal">todos los productos</span></h1>
+    <p class="lead">Más de 100 productos para sublimar, grabar o estampar. Encontrá el ideal para tu marca, evento o regalo personalizado.</p>
+  </div>
+</section>
+
+<!-- MAIN LAYOUT -->
+<section class="container">
+  <div class="products-layout">
+
+    <!-- Filter sidebar -->
+    <aside class="filter-sidebar" id="filterSidebar">
+      <div>
+        <div class="filter-title">Categorías</div>
+        <div class="filter-cats" id="filterCats"></div>
+      </div>
+      <div>
+        <div class="filter-title">Precio</div>
+        <label class="filter-toggle">
+          <input type="checkbox" id="filterHasPrice">
+          Solo con precio publicado
+        </label>
+        <label class="filter-toggle" style="margin-top:8px;">
+          <input type="checkbox" id="filterHasDiscount">
+          Con descuento por volumen
+        </label>
+      </div>
+    </aside>
+
+    <!-- Product grid -->
+    <main class="products-main">
+      <div class="toolbar">
+        <div class="result-count" id="resultCount">Cargando...</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-ghost btn-sm filter-mobile-toggle" id="mobileFilterBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Filtros
+          </button>
+          <select class="sort-select" id="sortSelect">
+            <option value="default">Orden por defecto</option>
+            <option value="name">Nombre A-Z</option>
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
+            <option value="new">Más nuevos primero</option>
+          </select>
+        </div>
+      </div>
+      <div class="catalog-toolbar" style="margin-bottom: var(--s-4);">
+        <div class="catalog-search products-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="catalogSearch" placeholder="Buscar por nombre o código...">
+        </div>
+      </div>
+
+      <div class="prod-grid" id="prodGrid"></div>
+    </main>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">
+          <svg width="36" height="36" viewBox="0 0 60 60" fill="none"><ellipse cx="30" cy="30" rx="26" ry="20" stroke="#4CBCB8" stroke-width="3.5"/><ellipse cx="30" cy="30" rx="14" ry="10" stroke="#4CBCB8" stroke-width="3.5"/><circle cx="30" cy="30" r="4" fill="#4CBCB8"/></svg>
+          fermar
+        </div>
+        <p class="footer-desc">Estudio gráfico paraguayo especializado en sublimación, grabado láser y personalización.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <a href="https://wa.me/595981561073" target="_blank" rel="noopener">0981 561 073</a>
+        <a href="mailto:fermar.sublimaciones@gmail.com">fermar.sublimaciones@gmail.com</a>
+        <a href="https://www.instagram.com/fermar.py/" target="_blank" rel="noopener">@fermar.py</a>
+      </div>
+      <div class="footer-col">
+        <h4>Servicios</h4>
+        <a href="index.html#personalizador">Personalizador</a>
+        <a href="productos.html">Productos</a>
+      </div>
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <a href="index.html">Inicio</a>
+        <a href="index.html#proceso">Cómo funciona</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Fermar Estudio Gráfico — Asunción, Paraguay · <a href="admin-login.html" style="color:rgba(255,255,255,0.4); text-decoration:none;">Admin</a></span>
+    </div>
+  </div>
+</footer>
+
+<a href="https://wa.me/595981561073?text=Hola%20Fermar!" target="_blank" rel="noopener" class="wa-fab" aria-label="WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4l-2-1c-.3-.2-.6-.1-.8.1l-.9 1.1c-1.6-.8-2.9-2.1-3.7-3.7l1.1-.9c.2-.2.3-.5.1-.8l-1-2c-.2-.3-.5-.5-.9-.4-1.8.4-3 2-3 3.8 0 4.9 4 8.9 8.9 8.9 1.8 0 3.4-1.2 3.8-3 .1-.4-.1-.7-.4-.9z"/></svg>
+</a>
+
+<!-- Cart drawer -->
+<div class="overlay" id="cartOverlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Tu pedido">
+  <div class="drawer-head">
+    <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Tu pedido</h3>
+    <button class="drawer-close" data-action="close-cart" aria-label="Cerrar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot">
+    <div class="total-row"><span class="total-label">Total del pedido</span><span class="total-val" id="cartTotal">0 uni.</span></div>
+    <button class="btn btn-whatsapp btn-block" id="checkoutBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4l-2-1c-.3-.2-.6-.1-.8.1l-.9 1.1c-1.6-.8-2.9-2.1-3.7-3.7l1.1-.9c.2-.2.3-.5.1-.8l-1-2c-.2-.3-.5-.5-.9-.4-1.8.4-3 2-3 3.8 0 4.9 4 8.9 8.9 8.9 1.8 0 3.4-1.2 3.8-3 .1-.4-.1-.7-.4-.9z"/></svg>
+      Enviar pedido por WhatsApp
+    </button>
+  </div>
+</aside>
+
+<script type="module">
+  import { productsRepo, categoriesRepo, zonesRepo } from './js/repo.js';
+  import { store, resolvePrice, formatGs } from './js/store.js';
+  import { initCart } from './js/cart.js';
+  import { esc, toast } from './js/utils.js';
+
+  const state = {
+    category: 'todos',
+    search: '',
+    hasPrice: false,
+    hasDiscount: false,
+    sort: 'default',
+  };
+
+  async function bootstrap() {
+    const [products, categories, zones] = await Promise.all([
+      productsRepo.list(),
+      categoriesRepo.list(),
+      zonesRepo.getAll(),
+    ]);
+    store.setCatalog({ products, categories, zones });
+    initCart();
+
+    // Read initial category from URL
+    const params = new URLSearchParams(location.search);
+    if (params.get('cat')) state.category = params.get('cat');
+    if (params.get('q')) { state.search = params.get('q'); document.getElementById('catalogSearch').value = state.search; }
+
+    renderCats();
+    renderProducts();
+    wireEvents();
+  }
+
+  function renderCats() {
+    const { products, categories } = store.state;
+    const active = products.filter(p => p.active !== false);
+    const counts = { todos: active.length };
+    categories.forEach(c => { if (c.id !== 'todos') counts[c.id] = active.filter(p => p.cat === c.id).length; });
+    document.getElementById('filterCats').innerHTML = categories.map(c => `
+      <button class="filter-cat ${c.id === state.category ? 'active' : ''}" data-cat="${esc(c.id)}">
+        <span>${esc(c.icon || '')} ${esc(c.name)}</span>
+        <span class="filter-cat-count">${counts[c.id] || 0}</span>
+      </button>
+    `).join('');
+  }
+
+  function filtered() {
+    let list = store.state.products.filter(p => p.active !== false);
+    if (state.category !== 'todos') list = list.filter(p => p.cat === state.category);
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      list = list.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.code.toLowerCase().includes(q) ||
+        (p.meta || '').toLowerCase().includes(q)
+      );
+    }
+    if (state.hasPrice) list = list.filter(p => p.price > 0);
+    if (state.hasDiscount) list = list.filter(p => (p.priceTiers || []).length > 0);
+    // Sort
+    if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    else if (state.sort === 'price-asc') list.sort((a, b) => (a.price || 0) - (b.price || 0));
+    else if (state.sort === 'price-desc') list.sort((a, b) => (b.price || 0) - (a.price || 0));
+    else if (state.sort === 'new') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return list;
+  }
+
+  function renderProducts() {
+    const list = filtered();
+    document.getElementById('resultCount').innerHTML = `<strong>${list.length}</strong> producto${list.length !== 1 ? 's' : ''}`;
+    const grid = document.getElementById('prodGrid');
+    if (list.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--ink-600)">
+        <div style="font-size:40px; margin-bottom:12px">🔍</div>
+        <div style="font-weight:700; margin-bottom:6px">No encontramos productos</div>
+        <div style="font-size:14px">Probá con otros filtros o quitalos.</div>
+      </div>`;
+      return;
+    }
+    grid.innerHTML = list.map(p => {
+      const priceLine = p.price > 0
+        ? `<div class="prod-price">${formatGs(p.price)}<small>por unidad</small></div>`
+        : '';
+      const tierHint = p.priceTiers?.length
+        ? `<div class="prod-tier-hint">desde ${formatGs(Math.min(...p.priceTiers.map(t => t.price)))} en volumen</div>`
+        : '';
+      return `
+        <article class="prod-card" data-id="${p.id}">
+          <a href="producto.html?id=${p.id}" style="text-decoration:none; color:inherit;">
+            <div class="prod-media">
+              <span class="prod-code">Cód. ${esc(p.code)}</span>
+              ${p.tag ? `<span class="prod-badge">${esc(p.tag)}</span>` : ''}
+              <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">
+            </div>
+          </a>
+          <div class="prod-body">
+            <span class="prod-cat">${esc(store.getCategoryName(p.cat))}</span>
+            <h3 class="prod-name">
+              <a href="producto.html?id=${p.id}" class="prod-name-link" style="text-decoration:none; color:inherit;">${esc(p.name)}</a>
+            </h3>
+            <div class="prod-meta">${esc(p.meta || '')}</div>
+            ${priceLine}
+            ${tierHint}
+            <div class="prod-actions">
+              <a href="producto.html?id=${p.id}" class="prod-btn-main" style="text-decoration:none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Ver detalle
+              </a>
+              <button class="prod-btn-add" data-action="add" data-id="${p.id}" title="Agregar sin personalizar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function wireEvents() {
+    document.getElementById('filterCats').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat]');
+      if (btn) { state.category = btn.dataset.cat; renderCats(); renderProducts(); }
+    });
+    document.getElementById('filterHasPrice').addEventListener('change', e => {
+      state.hasPrice = e.target.checked; renderProducts();
+    });
+    document.getElementById('filterHasDiscount').addEventListener('change', e => {
+      state.hasDiscount = e.target.checked; renderProducts();
+    });
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      state.sort = e.target.value; renderProducts();
+    });
+    let searchTimer;
+    document.getElementById('catalogSearch').addEventListener('input', e => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { state.search = e.target.value; renderProducts(); }, 200);
+    });
+    document.getElementById('prodGrid').addEventListener('click', e => {
+      const addBtn = e.target.closest('[data-action="add"]');
+      if (!addBtn) return;
+      const id = parseInt(addBtn.dataset.id);
+      const product = store.getProduct(id);
+      if (!product) return;
+      store.addToCart({
+        productId: product.id, name: product.name, code: product.code,
+        img: product.img, meta: product.meta, qty: 1,
+        files: [], notes: '', customized: false,
+      });
+      toast(`${product.name} agregado`, {
+        action: { label: 'Ver pedido', onClick: () => store.toggleCart(true) }
+      });
+    });
+    document.getElementById('mobileFilterBtn').addEventListener('click', () => {
+      document.getElementById('filterSidebar').classList.toggle('mobile-open');
+    });
+  }
+
+  bootstrap();
+</script>
+</body>
+</html>
