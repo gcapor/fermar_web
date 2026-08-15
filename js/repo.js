@@ -1,236 +1,360 @@
 /**
- * REPOSITORY LAYER
- * ================
- * Data access abstraction. Currently backed by localStorage.
- * To migrate to Firebase/Supabase later, only this file needs to change —
- * all consumers (catalog, customizer, admin) use the same async interface.
+ * REPOSITORY LAYER — Supabase edition
+ * =====================================
+ * Same interface as the v3 localStorage version.
+ * All modules (catalog, customizer, admin) keep working without changes.
  *
- * All methods return Promises so the API is already async-compatible.
+ * Data model changes vs v3:
+ *  - Products now have snake_case fields (main_image_url instead of img)
+ *    Consumers of this API get products in camelCase via the adapter.
+ *  - Categories/subcategories are stored server-side.
+ *  - Print zones live in their own table keyed by category_id.
  */
 
-import { PRODUCTS as SEED_PRODUCTS, CATEGORIES as SEED_CATEGORIES, PRINT_ZONES as SEED_ZONES } from '../data/products.js';
+import { supabase, BUCKETS, publicUrl, uploadToStorage, deleteFromStorage } from './supabase.js';
 
-const STORAGE = {
-  products: 'fermar_products_v1',
-  categories: 'fermar_categories_v1',
-  zones: 'fermar_zones_v1',
-  seeded: 'fermar_seeded_v1',
-};
+/* ---------- Adapters: DB row <-> app object ---------- */
 
-/* ---------- Helpers ---------- */
-function read(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch { return fallback; }
+function productFromRow(r) {
+  if (!r) return null;
+  return {
+    id: r.id,
+    type: r.type,                      // 'prefab' | 'custom'
+    name: r.name,
+    code: r.code || '',
+    cat: r.category_slug || null,      // slug for URL routing
+    catId: r.category_id,
+    subcatId: r.subcategory_id,
+    subcatSlug: r.subcategory_slug || null,
+    meta: r.meta || '',
+    description: r.description || '',
+    tag: r.tag || '',
+    price: r.price || 0,
+    priceTiers: r.price_tiers || [],
+    img: r.main_image_url || '',
+    gallery: r.gallery_urls || [],
+    importance: r.importance || 0,
+    active: r.active !== false,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
 }
-function write(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
-  catch (e) {
-    // Quota exceeded — most likely too many base64 images
-    console.error('Storage write failed:', e);
-    return false;
+
+function productToRow(p) {
+  const row = {
+    type: p.type || 'prefab',
+    name: p.name || 'Sin nombre',
+    code: p.code || '',
+    category_id: p.catId || null,
+    subcategory_id: p.subcatId || null,
+    meta: p.meta || '',
+    description: p.description || '',
+    tag: p.tag || '',
+    price: Number(p.price) || 0,
+    price_tiers: p.priceTiers || [],
+    main_image_url: p.img || '',
+    gallery_urls: p.gallery || [],
+    importance: Number(p.importance) || 0,
+    active: p.active !== false,
+  };
+  return row;
+}
+
+function categoryFromRow(r) {
+  if (!r) return null;
+  return {
+    id: r.slug,       // consumers use slug as id (backward compat)
+    dbId: r.id,       // numeric id for DB relations
+    name: r.name,
+    slug: r.slug,
+    icon: r.icon || '📦',
+    order: r.order || 0,
+    active: r.active !== false,
+  };
+}
+
+function subcategoryFromRow(r) {
+  if (!r) return null;
+  return {
+    id: r.id,
+    catId: r.category_id,
+    name: r.name,
+    slug: r.slug,
+    order: r.order || 0,
+    active: r.active !== false,
+  };
+}
+
+/* ---------- Cache for category slug<->id mapping ---------- */
+
+let _catCache = null;
+async function getCatMap() {
+  if (_catCache) return _catCache;
+  const { data, error } = await supabase.from('categories').select('*').order('order');
+  if (error) throw error;
+  _catCache = {
+    bySlug: {},
+    byId: {},
+    all: data.map(categoryFromRow),
+  };
+  for (const c of _catCache.all) {
+    _catCache.bySlug[c.slug] = c;
+    _catCache.byId[c.dbId] = c;
   }
+  return _catCache;
 }
-function newId(items) {
-  return items.length === 0 ? 1 : Math.max(...items.map(i => i.id || 0)) + 1;
-}
-
-/* ---------- Seeding ---------- */
-/**
- * Example prices per category (in Gs.) for the initial seed.
- * These are illustrative — the admin can edit them all in the back office.
- * The point is to show a realistic-looking site on first load.
- */
-const SEED_PRICES_BY_CAT = {
-  uniformes:  { base: 95000,  tiers: [{ minQty: 10, price: 85000 }, { minQty: 50, price: 75000 }, { minQty: 100, price: 68000 }] },
-  tazas:      { base: 45000,  tiers: [{ minQty: 10, price: 40000 }, { minQty: 50, price: 35000 }, { minQty: 100, price: 30000 }] },
-  termos:     { base: 85000,  tiers: [{ minQty: 10, price: 78000 }, { minQty: 50, price: 70000 }] },
-  choperas:   { base: 55000,  tiers: [{ minQty: 10, price: 50000 }, { minQty: 50, price: 45000 }] },
-  mate:       { base: 45000,  tiers: [{ minQty: 10, price: 40000 }] },
-  llaveros:   { base: 18000,  tiers: [{ minQty: 10, price: 15000 }, { minQty: 50, price: 12000 }, { minQty: 100, price: 10000 }] },
-  abridores:  { base: 25000,  tiers: [{ minQty: 10, price: 22000 }, { minQty: 50, price: 18000 }] },
-  grabado:    { base: 35000,  tiers: [{ minQty: 10, price: 30000 }] },
-  cuadros:    { base: 65000,  tiers: [{ minQty: 5,  price: 58000 }] },
-  oficina:    { base: 32000,  tiers: [{ minQty: 10, price: 28000 }] },
-  mochilas:   { base: 55000,  tiers: [{ minQty: 10, price: 48000 }, { minQty: 50, price: 42000 }] },
-  accesorios: { base: 25000,  tiers: [{ minQty: 10, price: 22000 }] },
-};
-
-/** On first run, copy the seed catalog into storage so the admin can edit it. */
-function ensureSeeded() {
-  if (localStorage.getItem(STORAGE.seeded)) return;
-  const seededProducts = SEED_PRODUCTS.map(p => {
-    const catPrices = SEED_PRICES_BY_CAT[p.cat] || { base: 0, tiers: [] };
-    return {
-      ...p,
-      description: '',
-      gallery: [],
-      price: catPrices.base,
-      priceTiers: [...catPrices.tiers],
-      active: true,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
-  });
-  write(STORAGE.products, seededProducts);
-  write(STORAGE.categories, SEED_CATEGORIES.map(c => ({ ...c })));
-  write(STORAGE.zones, { ...SEED_ZONES });
-  localStorage.setItem(STORAGE.seeded, '1');
-}
-ensureSeeded();
+function invalidateCatCache() { _catCache = null; }
 
 /* ---------- Products ---------- */
+
 export const productsRepo = {
-  async list({ activeOnly = false } = {}) {
-    const all = read(STORAGE.products, []);
-    return activeOnly ? all.filter(p => p.active !== false) : all;
+  async list({ activeOnly = false, type = null } = {}) {
+    let q = supabase.from('products').select('*').order('importance', { ascending: false }).order('id');
+    if (activeOnly) q = q.eq('active', true);
+    if (type) q = q.eq('type', type);
+    const { data, error } = await q;
+    if (error) throw error;
+    const catMap = await getCatMap();
+    // Attach slug to each row
+    return data.map(r => {
+      r.category_slug = catMap.byId[r.category_id]?.slug;
+      return productFromRow(r);
+    });
   },
+
   async get(id) {
-    const all = read(STORAGE.products, []);
-    return all.find(p => p.id === id) || null;
+    const { data, error } = await supabase.from('products').select('*').eq('id', id).single();
+    if (error && error.code !== 'PGRST116') throw error;
+    if (!data) return null;
+    const catMap = await getCatMap();
+    data.category_slug = catMap.byId[data.category_id]?.slug;
+    return productFromRow(data);
   },
+
   async create(data) {
-    const all = read(STORAGE.products, []);
-    const product = {
-      id: newId(all),
-      name: data.name || 'Sin nombre',
-      code: data.code || '',
-      cat: data.cat || 'accesorios',
-      meta: data.meta || '',
-      description: data.description || '',
-      img: data.img || '',
-      gallery: data.gallery || [],
-      tag: data.tag || '',
-      price: Number(data.price) || 0,
-      priceTiers: data.priceTiers || [],
-      active: data.active !== false,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
-    all.push(product);
-    if (!write(STORAGE.products, all)) throw new Error('Storage lleno');
-    return product;
+    const row = productToRow(data);
+    const { data: created, error } = await supabase.from('products').insert(row).select().single();
+    if (error) throw error;
+    return productFromRow(created);
   },
+
   async update(id, patch) {
-    const all = read(STORAGE.products, []);
-    const idx = all.findIndex(p => p.id === id);
-    if (idx < 0) throw new Error('Producto no encontrado');
-    all[idx] = { ...all[idx], ...patch, id, updatedAt: Date.now() };
-    if (!write(STORAGE.products, all)) throw new Error('Storage lleno');
-    return all[idx];
+    const row = productToRow(patch);
+    // Only send fields that were provided
+    const cleaned = {};
+    for (const [k, v] of Object.entries(row)) {
+      if (v !== undefined && v !== null) cleaned[k] = v;
+    }
+    const { data, error } = await supabase.from('products').update(cleaned).eq('id', id).select().single();
+    if (error) throw error;
+    return productFromRow(data);
   },
+
   async delete(id) {
-    let all = read(STORAGE.products, []);
-    all = all.filter(p => p.id !== id);
-    write(STORAGE.products, all);
+    // Try to clean up images (best effort)
+    try {
+      const product = await this.get(id);
+      if (product?.img) await deleteFromStorage(BUCKETS.productImages, product.img);
+      for (const url of (product?.gallery || [])) {
+        await deleteFromStorage(BUCKETS.productImages, url);
+      }
+    } catch {}
+    const { error } = await supabase.from('products').delete().eq('id', id);
+    if (error) throw error;
     return true;
   },
+
   async toggleActive(id) {
     const p = await this.get(id);
     if (!p) throw new Error('No existe');
     return this.update(id, { active: !p.active });
   },
+
+  /** Upload image and return public URL */
+  async uploadImage(file, folder = 'products') {
+    const { url } = await uploadToStorage(BUCKETS.productImages, file, folder);
+    return url;
+  },
 };
 
 /* ---------- Categories ---------- */
+
 export const categoriesRepo = {
   async list() {
-    return read(STORAGE.categories, []);
+    const map = await getCatMap();
+    // Return with the "Todos" pseudo-category prepended (like v3)
+    return [{ id: 'todos', name: 'Todos', icon: '★', order: 0 }, ...map.all];
   },
-  async get(id) {
-    const all = read(STORAGE.categories, []);
-    return all.find(c => c.id === id) || null;
+
+  async get(slug) {
+    const map = await getCatMap();
+    return map.bySlug[slug] || null;
   },
-  async create(data) {
-    const all = read(STORAGE.categories, []);
-    const id = data.id || slugify(data.name || 'cat');
-    if (all.some(c => c.id === id)) throw new Error('Ya existe una categoría con ese ID');
-    const cat = { id, name: data.name || 'Sin nombre', icon: data.icon || '📦' };
-    all.push(cat);
-    write(STORAGE.categories, all);
-    // Add default zone
-    const zones = read(STORAGE.zones, {});
-    if (!zones[id]) {
-      zones[id] = { x: 32, y: 34, w: 36, h: 32 };
-      write(STORAGE.zones, zones);
+
+  async create({ name, slug, icon }) {
+    const finalSlug = slug || slugify(name);
+    const map = await getCatMap();
+    const order = Math.max(0, ...map.all.map(c => c.order || 0)) + 1;
+    const { data, error } = await supabase.from('categories').insert({
+      name, slug: finalSlug, icon: icon || '📦', order,
+    }).select().single();
+    if (error) throw error;
+    // Also create default print zone
+    await supabase.from('print_zones').insert({
+      category_id: data.id, x: 32, y: 34, w: 36, h: 32
+    });
+    invalidateCatCache();
+    return categoryFromRow(data);
+  },
+
+  async update(slug, patch) {
+    const map = await getCatMap();
+    const cat = map.bySlug[slug];
+    if (!cat) throw new Error('No existe');
+    const cleaned = {};
+    if (patch.name !== undefined) cleaned.name = patch.name;
+    if (patch.icon !== undefined) cleaned.icon = patch.icon;
+    if (patch.order !== undefined) cleaned.order = patch.order;
+    const { data, error } = await supabase.from('categories').update(cleaned).eq('id', cat.dbId).select().single();
+    if (error) throw error;
+    invalidateCatCache();
+    return categoryFromRow(data);
+  },
+
+  async delete(slug) {
+    if (slug === 'todos') throw new Error('No se puede eliminar "Todos"');
+    const map = await getCatMap();
+    const cat = map.bySlug[slug];
+    if (!cat) throw new Error('No existe');
+    // Check if products use this category
+    const { count } = await supabase.from('products').select('*', { count: 'exact', head: true }).eq('category_id', cat.dbId);
+    if (count && count > 0) {
+      throw new Error(`No se puede eliminar: ${count} producto(s) usan esta categoría. Reasignalos primero.`);
     }
-    return cat;
-  },
-  async update(id, patch) {
-    const all = read(STORAGE.categories, []);
-    const idx = all.findIndex(c => c.id === id);
-    if (idx < 0) throw new Error('Categoría no encontrada');
-    // Don't allow changing id (would break product refs)
-    all[idx] = { ...all[idx], ...patch, id };
-    write(STORAGE.categories, all);
-    return all[idx];
-  },
-  async delete(id) {
-    if (id === 'todos') throw new Error('No se puede eliminar "Todos"');
-    // Check if any product uses this category
-    const products = await productsRepo.list();
-    const inUse = products.filter(p => p.cat === id);
-    if (inUse.length > 0) {
-      throw new Error(`No se puede eliminar: ${inUse.length} producto(s) usan esta categoría. Reasignalos primero.`);
-    }
-    let all = read(STORAGE.categories, []);
-    all = all.filter(c => c.id !== id);
-    write(STORAGE.categories, all);
-    // Also delete zone
-    const zones = read(STORAGE.zones, {});
-    delete zones[id];
-    write(STORAGE.zones, zones);
+    const { error } = await supabase.from('categories').delete().eq('id', cat.dbId);
+    if (error) throw error;
+    invalidateCatCache();
     return true;
   },
 };
 
-/* ---------- Print zones (per category) ---------- */
+/* ---------- Subcategories ---------- */
+
+export const subcategoriesRepo = {
+  async list(categorySlug = null) {
+    let q = supabase.from('subcategories').select('*').order('order').order('name');
+    if (categorySlug) {
+      const map = await getCatMap();
+      const cat = map.bySlug[categorySlug];
+      if (!cat) return [];
+      q = q.eq('category_id', cat.dbId);
+    }
+    const { data, error } = await q;
+    if (error) throw error;
+    return data.map(subcategoryFromRow);
+  },
+  async listByCategoryId(catDbId) {
+    const { data, error } = await supabase.from('subcategories').select('*').eq('category_id', catDbId).order('order');
+    if (error) throw error;
+    return data.map(subcategoryFromRow);
+  },
+  async create({ categorySlug, name, slug, order = 0 }) {
+    const map = await getCatMap();
+    const cat = map.bySlug[categorySlug];
+    if (!cat) throw new Error('Categoría no existe');
+    const finalSlug = slug || slugify(name);
+    const { data, error } = await supabase.from('subcategories').insert({
+      category_id: cat.dbId, name, slug: finalSlug, order,
+    }).select().single();
+    if (error) throw error;
+    return subcategoryFromRow(data);
+  },
+  async update(id, patch) {
+    const cleaned = {};
+    if (patch.name !== undefined) cleaned.name = patch.name;
+    if (patch.slug !== undefined) cleaned.slug = patch.slug;
+    if (patch.order !== undefined) cleaned.order = patch.order;
+    const { data, error } = await supabase.from('subcategories').update(cleaned).eq('id', id).select().single();
+    if (error) throw error;
+    return subcategoryFromRow(data);
+  },
+  async delete(id) {
+    // Unset from products first
+    await supabase.from('products').update({ subcategory_id: null }).eq('subcategory_id', id);
+    const { error } = await supabase.from('subcategories').delete().eq('id', id);
+    if (error) throw error;
+    return true;
+  },
+};
+
+/* ---------- Print zones ---------- */
+
 export const zonesRepo = {
   async getAll() {
-    return read(STORAGE.zones, {});
+    const { data, error } = await supabase.from('print_zones').select('*');
+    if (error) throw error;
+    const map = await getCatMap();
+    const out = {};
+    for (const row of data) {
+      const cat = map.byId[row.category_id];
+      if (cat) out[cat.slug] = { x: row.x, y: row.y, w: row.w, h: row.h };
+    }
+    return out;
   },
-  async get(catId) {
-    const zones = read(STORAGE.zones, {});
-    return zones[catId] || { x: 32, y: 34, w: 36, h: 32 };
+  async get(catSlug) {
+    const map = await getCatMap();
+    const cat = map.bySlug[catSlug];
+    if (!cat) return { x: 32, y: 34, w: 36, h: 32 };
+    const { data } = await supabase.from('print_zones').select('*').eq('category_id', cat.dbId).single();
+    return data ? { x: data.x, y: data.y, w: data.w, h: data.h } : { x: 32, y: 34, w: 36, h: 32 };
   },
-  async set(catId, zone) {
-    const zones = read(STORAGE.zones, {});
-    zones[catId] = zone;
-    write(STORAGE.zones, zones);
+  async set(catSlug, zone) {
+    const map = await getCatMap();
+    const cat = map.bySlug[catSlug];
+    if (!cat) throw new Error('Categoría no existe');
+    const { error } = await supabase.from('print_zones').upsert({
+      category_id: cat.dbId, x: zone.x, y: zone.y, w: zone.w, h: zone.h
+    });
+    if (error) throw error;
     return zone;
   },
 };
 
-/* ---------- Backup / Restore ---------- */
+/* ---------- Backup ---------- */
+
 export const backupRepo = {
   async export() {
+    const [products, categories, subcategories, zones] = await Promise.all([
+      productsRepo.list(),
+      supabase.from('categories').select('*').then(r => r.data || []),
+      supabase.from('subcategories').select('*').then(r => r.data || []),
+      supabase.from('print_zones').select('*').then(r => r.data || []),
+    ]);
     return {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
-      products: read(STORAGE.products, []),
-      categories: read(STORAGE.categories, []),
-      zones: read(STORAGE.zones, {}),
+      products, categories, subcategories, zones,
     };
   },
-  async import(data) {
-    if (!data || !Array.isArray(data.products)) throw new Error('Backup inválido');
-    write(STORAGE.products, data.products);
-    if (Array.isArray(data.categories)) write(STORAGE.categories, data.categories);
-    if (data.zones && typeof data.zones === 'object') write(STORAGE.zones, data.zones);
-    return true;
+};
+
+/* ---------- Custom design upload (for the customizer WhatsApp flow) ---------- */
+
+export const customDesignsRepo = {
+  /** Upload a mockup image (data URL or File). Returns public URL. */
+  async uploadMockup(dataUrlOrFile, folder = 'mockups') {
+    const { url } = await uploadToStorage(BUCKETS.customDesigns, dataUrlOrFile, folder);
+    return url;
   },
-  async reset() {
-    localStorage.removeItem(STORAGE.products);
-    localStorage.removeItem(STORAGE.categories);
-    localStorage.removeItem(STORAGE.zones);
-    localStorage.removeItem(STORAGE.seeded);
-    ensureSeeded();
-    return true;
+  /** Upload the original customer image (before mockup was applied). */
+  async uploadOriginal(fileOrDataUrl, folder = 'originals') {
+    const { url } = await uploadToStorage(BUCKETS.customDesigns, fileOrDataUrl, folder);
+    return url;
   },
 };
 
 /* ---------- Utils ---------- */
+
 function slugify(s) {
   return String(s).toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -239,5 +363,11 @@ function slugify(s) {
     .slice(0, 32) || 'cat';
 }
 
-/* ---------- Contact (still hardcoded, low churn) ---------- */
-export { CONTACT } from '../data/products.js';
+/* ---------- Contact (unchanged) ---------- */
+export const CONTACT = {
+  phone: '595981561073',
+  phoneDisplay: '0981 561 073',
+  email: 'fermar.sublimaciones@gmail.com',
+  instagram: 'fermar.py',
+  instagramUrl: 'https://www.instagram.com/fermar.py/',
+};

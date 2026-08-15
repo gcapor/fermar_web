@@ -328,16 +328,28 @@ function wireProductForm(initialTiers, product) {
   input.addEventListener('change', async e => {
     const f = e.target.files[0];
     if (!f) return;
-    if (f.size > 500 * 1024) {
-      toast('Imagen muy grande — máximo 500 KB', { type: 'error' });
+    if (f.size > 2 * 1024 * 1024) {
+      toast('Imagen muy grande — máximo 2 MB', { type: 'error' });
       return;
     }
+    // Show local preview immediately
     try {
       const dataUrl = await readFileAsDataURL(f);
       preview.classList.remove('empty');
-      preview.innerHTML = `<img src="${dataUrl}" alt="">`;
-      preview.dataset.newImage = dataUrl;
-    } catch { toast('No se pudo leer la imagen', { type: 'error' }); }
+      preview.innerHTML = `<img src="${dataUrl}" alt=""><div style="position:absolute; inset:0; background:rgba(255,255,255,0.7); display:flex; align-items:center; justify-content:center;"><div class="spinner"></div></div>`;
+      preview.style.position = 'relative';
+    } catch {}
+    // Upload to storage in background
+    try {
+      const url = await productsRepo.uploadImage(f, 'main');
+      preview.innerHTML = `<img src="${url}" alt="">`;
+      preview.dataset.newImage = url;
+      toast('Imagen subida');
+    } catch (err) {
+      preview.innerHTML = `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+      preview.classList.add('empty');
+      toast('Error al subir: ' + (err.message || 'intentá de nuevo'), { type: 'error' });
+    }
   });
 
   // Gallery
@@ -355,6 +367,7 @@ function wireProductForm(initialTiers, product) {
         <button type="button" data-gallery-del="${i}" style="position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%; background:rgba(0,0,0,0.7); color:white; display:flex; align-items:center; justify-content:center; font-size:11px; border:none; cursor:pointer;">×</button>
       </div>
     `).join('');
+    window.__editingGallery = gallery;
   }
   renderGallery();
 
@@ -366,15 +379,19 @@ function wireProductForm(initialTiers, product) {
       toast('Máximo 4 imágenes en la galería', { type: 'error' });
       e.target.value = ''; return;
     }
-    if (f.size > 500 * 1024) {
-      toast('Imagen muy grande — máximo 500 KB', { type: 'error' });
+    if (f.size > 2 * 1024 * 1024) {
+      toast('Imagen muy grande — máximo 2 MB', { type: 'error' });
       e.target.value = ''; return;
     }
+    toast('Subiendo imagen...');
     try {
-      const dataUrl = await readFileAsDataURL(f);
-      gallery.push(dataUrl);
+      const url = await productsRepo.uploadImage(f, 'gallery');
+      gallery.push(url);
       renderGallery();
-    } catch { toast('No se pudo leer la imagen', { type: 'error' }); }
+      toast('Imagen agregada a la galería');
+    } catch (err) {
+      toast('Error al subir: ' + (err.message || 'intentá de nuevo'), { type: 'error' });
+    }
     e.target.value = '';
   });
 

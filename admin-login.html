@@ -36,10 +36,14 @@
       <span id="loginErrorMsg"></span>
     </div>
 
-    <form id="loginForm" autocomplete="off">
+    <form id="loginForm" autocomplete="on">
+      <div class="form-field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="email" placeholder="fermar.sublimaciones@gmail.com">
+      </div>
       <div class="form-field">
         <label for="password">Contraseña</label>
-        <input type="password" id="password" name="password" required autofocus autocomplete="current-password">
+        <input type="password" id="password" name="password" required autocomplete="current-password">
       </div>
       <button type="submit" class="btn btn-primary btn-block btn-lg">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -48,7 +52,7 @@
     </form>
 
     <div class="login-hint">
-      <strong>Primer ingreso:</strong> contraseña por defecto <code>fermar2026</code>. Cambiala en "Ajustes" apenas ingreses.
+      Usá el email y contraseña que configuraste al crear tu cuenta de administrador.
     </div>
 
     <a href="index.html" class="login-back">
@@ -59,11 +63,10 @@
 </div>
 
 <script type="module">
-  import { login, isAuthenticated, ensureInitialized } from './js/auth.js';
+  import { login, isAuthenticated, ensureInitialized, ADMIN_EMAIL } from './js/auth.js';
 
   await ensureInitialized();
 
-  // If already logged in, redirect straight to admin
   if (isAuthenticated()) {
     window.location.href = 'admin.html';
   }
@@ -71,21 +74,39 @@
   const form = document.getElementById('loginForm');
   const err = document.getElementById('loginError');
   const errMsg = document.getElementById('loginErrorMsg');
+  const email = document.getElementById('email');
   const pwd = document.getElementById('password');
+
+  // Prefill admin email
+  email.value = ADMIN_EMAIL;
+  pwd.focus();
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
     err.classList.add('hidden');
-    const val = pwd.value.trim();
-    if (!val) return;
-    const ok = await login(val);
-    if (ok) {
-      window.location.href = 'admin.html';
-    } else {
-      errMsg.textContent = 'Contraseña incorrecta';
+    const emailVal = email.value.trim();
+    const pwdVal = pwd.value;
+    if (!emailVal || !pwdVal) return;
+    // Disable button during request
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    btn.textContent = 'Ingresando...';
+    try {
+      const ok = await login(emailVal, pwdVal);
+      if (ok) {
+        window.location.href = 'admin.html';
+      } else {
+        errMsg.textContent = 'Email o contraseña incorrectos';
+        err.classList.remove('hidden');
+        pwd.value = '';
+        pwd.focus();
+      }
+    } catch (e) {
+      errMsg.textContent = 'Error de conexión. Intentá de nuevo.';
       err.classList.remove('hidden');
-      pwd.value = '';
-      pwd.focus();
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Ingresar';
     }
   });
 </script>

@@ -1,96 +1,92 @@
 /**
- * AUTH MODULE
- * ===========
- * Simple frontend authentication with SHA-256 hashed password.
- * Session stored in sessionStorage (cleared on tab close) with expiration.
+ * AUTH MODULE — Supabase edition
+ * ================================
+ * Real authentication via Supabase Auth (email + password).
+ * Sessions are managed by Supabase JS SDK automatically.
+ * RLS on the database enforces that only authenticated users can write.
  *
- * ⚠️  IMPORTANT: Frontend-only auth is NOT secure against determined attackers.
- * Anyone with dev tools can inspect the storage or modify the code.
- * This is acceptable for the current phase (single admin, low risk) but MUST
- * be migrated to a backend before handling real customer data at scale.
+ * Same public interface as the v3 version:
+ *   login(password), logout(), isAuthenticated(), sessionRemaining(),
+ *   changePassword(current, next), requireAuth(), ensureInitialized()
  *
- * Default password: "fermar2026" (admin must change on first login).
+ * Behavior differences:
+ *   - login() now takes (email, password) not just password
+ *   - The admin email is stored in a constant so the login page can prefill
+ *   - Session persistence handled by Supabase (survives tab close)
  */
 
-const STORAGE = {
-  passwordHash: 'fermar_admin_pwhash',
-  session: 'fermar_admin_session',
-};
+import { supabase } from './supabase.js';
 
-// SHA-256 of "fermar2026" — default password
-const DEFAULT_HASH = 'e6c1a9b98d3f6d3c1e0e94ab8f2c67e3e75d0f8c6ff8f9c5c7e1c1b7a5e7c9d0';
-// Note: this default is a placeholder; on first init we compute the real hash.
+/** The admin's email. Fermar always uses this account. */
+export const ADMIN_EMAIL = 'fermar.sublimaciones@gmail.com';
 
-const SESSION_HOURS = 4;
+/** No-op: Supabase Auth doesn't need initialization on the client. */
+export async function ensureInitialized() { return true; }
 
-/** Compute SHA-256 hex digest of a string */
-async function sha256(text) {
-  const buf = new TextEncoder().encode(text);
-  const hash = await crypto.subtle.digest('SHA-256', buf);
-  return Array.from(new Uint8Array(hash))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
-/** Initialize with default password if not set */
-export async function ensureInitialized() {
-  if (!localStorage.getItem(STORAGE.passwordHash)) {
-    const hash = await sha256('fermar2026');
-    localStorage.setItem(STORAGE.passwordHash, hash);
+/**
+ * Log in with email + password.
+ * If only password is provided (backward compat), uses ADMIN_EMAIL.
+ * @returns {Promise<boolean>}
+ */
+export async function login(emailOrPassword, maybePassword) {
+  const email = maybePassword !== undefined ? emailOrPassword : ADMIN_EMAIL;
+  const password = maybePassword !== undefined ? maybePassword : emailOrPassword;
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    console.warn('Login failed:', error.message);
+    return false;
   }
+  return !!data.session;
 }
 
-/** Attempt login with password */
-export async function login(password) {
-  await ensureInitialized();
-  const submitted = await sha256(password);
-  const stored = localStorage.getItem(STORAGE.passwordHash);
-  if (submitted !== stored) return false;
-  const session = {
-    at: Date.now(),
-    exp: Date.now() + SESSION_HOURS * 3600 * 1000,
-  };
-  sessionStorage.setItem(STORAGE.session, JSON.stringify(session));
-  return true;
-}
-
-/** Check if user is currently authenticated */
+/** Sync check — returns whether there's an active session cached. */
 export function isAuthenticated() {
+  // supabase.auth.getSession() is async, but for sync guard we use the cached session
+  const raw = localStorage.getItem('fermar-supabase-auth');
+  if (!raw) return false;
   try {
-    const raw = sessionStorage.getItem(STORAGE.session);
-    if (!raw) return false;
-    const session = JSON.parse(raw);
-    if (!session.exp || Date.now() > session.exp) {
-      sessionStorage.removeItem(STORAGE.session);
-      return false;
-    }
-    return true;
+    const parsed = JSON.parse(raw);
+    const session = parsed.currentSession || parsed;
+    if (!session || !session.expires_at) return false;
+    return session.expires_at * 1000 > Date.now();
   } catch { return false; }
 }
 
-/** Get remaining session time (ms) */
+/** Async version — the source of truth */
+export async function isAuthenticatedAsync() {
+  const { data } = await supabase.auth.getSession();
+  return !!data.session;
+}
+
+/** ms until session expires. 0 if expired or no session. */
 export function sessionRemaining() {
+  const raw = localStorage.getItem('fermar-supabase-auth');
+  if (!raw) return 0;
   try {
-    const raw = sessionStorage.getItem(STORAGE.session);
-    if (!raw) return 0;
-    return Math.max(0, JSON.parse(raw).exp - Date.now());
+    const parsed = JSON.parse(raw);
+    const session = parsed.currentSession || parsed;
+    if (!session?.expires_at) return 0;
+    return Math.max(0, session.expires_at * 1000 - Date.now());
   } catch { return 0; }
 }
 
-/** Log out */
-export function logout() {
-  sessionStorage.removeItem(STORAGE.session);
+export async function logout() {
+  await supabase.auth.signOut();
 }
 
-/** Change password (requires current) */
+/** Change the current user's password */
 export async function changePassword(current, next) {
-  await ensureInitialized();
-  const currentHash = await sha256(current);
-  const stored = localStorage.getItem(STORAGE.passwordHash);
-  if (currentHash !== stored) throw new Error('Contraseña actual incorrecta');
-  if (!next || next.length < 6) throw new Error('La nueva contraseña debe tener al menos 6 caracteres');
-  const nextHash = await sha256(next);
-  localStorage.setItem(STORAGE.passwordHash, nextHash);
+  if (!next || next.length < 8) throw new Error('La nueva contraseña debe tener al menos 8 caracteres');
+  // First reauthenticate to verify current password
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('No hay sesión activa');
+  const { error: verifyError } = await supabase.auth.signInWithPassword({
+    email: user.email, password: current,
+  });
+  if (verifyError) throw new Error('Contraseña actual incorrecta');
+  // Now update
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) throw new Error(error.message);
   return true;
 }
 
